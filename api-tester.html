@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Review API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .test-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .task-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .task-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .request-info {
+            background: #fff;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .method {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        
+        .get { background: #28a745; color: white; }
+        .post { background: #ffc107; color: #333; }
+        .put { background: #17a2b8; color: white; }
+        .delete { background: #dc3545; color: white; }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            display: none;
+        }
+        
+        .response.show {
+            display: block;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        
+        .status-200 { background: #28a745; color: white; }
+        .status-201 { background: #20c997; color: white; }
+        .status-400 { background: #ffc107; color: #333; }
+        .status-401 { background: #fd7e14; color: white; }
+        .status-404 { background: #dc3545; color: white; }
+        
+        .input-group {
+            margin: 10px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        
+        .auth-status {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .auth-status.logged-in {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Book Review API Tester</h1>
+        <p class="subtitle">CognitiveClass Final Project - All Tasks Testing</p>
+        
+        <div id="auth-status" class="auth-status">
+            🔒 Not logged in
+        </div>
+        
+        <!-- Task 1 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Get All Books</div>
+                <div class="task-number">Task 1</div>
+            </div>
+            <div class="request-info">
+                <span class="method get">GET</span>
+                <span>/api/books</span>
+            </div>
+            <button onclick="testTask1()">Test Task 1</button>
+            <div id="response1" class="response"></div>
+        </div>
+        
+        <!-- Task 2 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Get Book by ISBN</div>
+                <div class="task-number">Task 2</div>
+            </div>
+            <div class="request-info">
+                <span class="method get">GET</span>
+                <span>/api/books/isbn/9780451524935</span>
+            </div>
+            <button onclick="testTask2()">Test Task 2</button>
+            <div id="response2" class="response"></div>
+        </div>
+        
+        <!-- Task 3 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Get Books by Author</div>
+                <div class="task-number">Task 3</div>
+            </div>
+            <div class="request-info">
+                <span class="method get">GET</span>
+                <span>/api/books/author/J.K. Rowling</span>
+            </div>
+            <button onclick="testTask3()">Test Task 3</button>
+            <div id="response3" class="response"></div>
+        </div>
+        
+        <!-- Task 4 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Get Books by Title</div>
+                <div class="task-number">Task 4</div>
+            </div>
+            <div class="request-info">
+                <span class="method get">GET</span>
+                <span>/api/books/title/Harry Potter</span>
+            </div>
+            <button onclick="testTask4()">Test Task 4</button>
+            <div id="response4" class="response"></div>
+        </div>
+        
+        <!-- Task 5 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Get Book Reviews</div>
+                <div class="task-number">Task 5</div>
+            </div>
+            <div class="request-info">
+                <span class="method get">GET</span>
+                <span>/api/books/review/9780451524935</span>
+            </div>
+            <button onclick="testTask5()">Test Task 5</button>
+            <div id="response5" class="response"></div>
+        </div>
+        
+        <!-- Task 6 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Register New User</div>
+                <div class="task-number">Task 6</div>
+            </div>
+            <div class="request-info">
+                <span class="method post">POST</span>
+                <span>/api/user/register</span>
+            </div>
+            <div class="input-group">
+                <label>Username:</label>
+                <input type="text" id="reg-username" value="testuser" />
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="reg-password" value="password123" />
+            </div>
+            <button onclick="testTask6()">Test Task 6</button>
+            <div id="response6" class="response"></div>
+        </div>
+        
+        <!-- Task 7 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Login User (JWT)</div>
+                <div class="task-number">Task 7</div>
+            </div>
+            <div class="request-info">
+                <span class="method post">POST</span>
+                <span>/api/user/login</span>
+            </div>
+            <div class="input-group">
+                <label>Username:</label>
+                <input type="text" id="login-username" value="testuser" />
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="login-password" value="password123" />
+            </div>
+            <button onclick="testTask7()">Test Task 7</button>
+            <div id="response7" class="response"></div>
+        </div>
+        
+        <!-- Task 8 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Add/Modify Review (Authenticated)</div>
+                <div class="task-number">Task 8</div>
+            </div>
+            <div class="request-info">
+                <span class="method put">PUT</span>
+                <span>/api/auth/review/9780545010221</span>
+            </div>
+            <div class="input-group">
+                <label>Review:</label>
+                <input type="text" id="review-text" value="Amazing book! The finale was perfect!" />
+            </div>
+            <button onclick="testTask8()">Test Task 8</button>
+            <div id="response8" class="response"></div>
+        </div>
+        
+        <!-- Task 9 -->
+        <div class="test-section">
+            <div class="task-header">
+                <div class="task-title">Delete Review (Authenticated)</div>
+                <div class="task-number">Task 9</div>
+            </div>
+            <div class="request-info">
+                <span class="method delete">DELETE</span>
+                <span>/api/auth/review/9780545010221</span>
+            </div>
+            <button onclick="testTask9()">Test Task 9</button>
+            <div id="response9" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:5000';
+        
+        function updateAuthStatus(loggedIn) {
+            const statusEl = document.getElementById('auth-status');
+            if (loggedIn) {
+                statusEl.textContent = '✅ Logged in as testuser';
+                statusEl.classList.add('logged-in');
+            } else {
+                statusEl.textContent = '🔒 Not logged in';
+                statusEl.classList.remove('logged-in');
+            }
+        }
+        
+        function displayResponse(taskNum, status, data) {
+            const responseEl = document.getElementById(`response${taskNum}`);
+            const statusClass = `status-${status}`;
+            responseEl.innerHTML = `
+                <div class="status ${statusClass}">Status: ${status}</div>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            responseEl.classList.add('show');
+        }
+        
+        async function testTask1() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/books`);
+                const data = await response.json();
+                displayResponse(1, response.status, data);
+            } catch (error) {
+                displayResponse(1, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask2() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/books/isbn/9780451524935`);
+                const data = await response.json();
+                displayResponse(2, response.status, data);
+            } catch (error) {
+                displayResponse(2, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask3() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/books/author/${encodeURIComponent('J.K. Rowling')}`);
+                const data = await response.json();
+                displayResponse(3, response.status, data);
+            } catch (error) {
+                displayResponse(3, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask4() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/books/title/${encodeURIComponent('Harry Potter')}`);
+                const data = await response.json();
+                displayResponse(4, response.status, data);
+            } catch (error) {
+                displayResponse(4, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask5() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/books/review/9780451524935`);
+                const data = await response.json();
+                displayResponse(5, response.status, data);
+            } catch (error) {
+                displayResponse(5, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask6() {
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/user/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                displayResponse(6, response.status, data);
+            } catch (error) {
+                displayResponse(6, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask7() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/user/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                displayResponse(7, response.status, data);
+                if (response.status === 200) {
+                    updateAuthStatus(true);
+                }
+            } catch (error) {
+                displayResponse(7, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask8() {
+            const review = document.getElementById('review-text').value;
+            
+            try {
+                const response = await fetch(`${BASE_URL}/api/auth/review/9780545010221`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ review })
+                });
+                const data = await response.json();
+                displayResponse(8, response.status, data);
+            } catch (error) {
+                displayResponse(8, 'Error', { error: error.message });
+            }
+        }
+        
+        async function testTask9() {
+            try {
+                const response = await fetch(`${BASE_URL}/api/auth/review/9780545010221`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                displayResponse(9, response.status, data);
+            } catch (error) {
+                displayResponse(9, 'Error', { error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>
