@@ -273,6 +273,5 @@ For any issues or questions, refer to the CognitiveClass course materials or ins
 
 ---
 
-**Author**: Your Name  
-**Course**: CognitiveClass Final Project  
+**Author**:paul
 **Date**: 2026
